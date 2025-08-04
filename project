@@ -1,0 +1,67 @@
+import pandas as pd
+import numpy as np
+from sklearn.preprocessing import StandardScaler
+from scipy import stats
+
+df = pd.read_csv('/content/drive/MyDrive/data science/Titanic-Dataset.csv')
+
+df.head()
+
+df.tail()
+
+df.shape
+
+df.info()
+
+df.columns
+
+df.isna().sum()
+
+# Step 1: Handle missing values
+df['Age'].fillna(df['Age'].mean(), inplace=True)
+df['Embarked'].fillna(df['Embarked'].mode()[0], inplace=True)
+df.drop(columns=['Cabin'], inplace=True)
+
+df.isna().sum()
+
+# Step 2: Encode categorical variables
+df['Sex'] = df['Sex'].map({'male': 0, 'female': 1})
+df = pd.get_dummies(df, columns=['Embarked'], drop_first=True)
+
+df['Embarked_Q'] = df['Embarked_Q'].astype(int)
+df['Embarked_S'] = df['Embarked_S'].astype(int)
+
+from sklearn.preprocessing import LabelEncoder
+le = LabelEncoder()
+df['Name'] = le.fit_transform(df['Name'])
+
+# Step 3: Standardize numerical features
+numerical_cols = ['Age', 'Fare', 'SibSp', 'Parch']
+scaler = StandardScaler()
+df[numerical_cols] = scaler.fit_transform(df[numerical_cols])
+
+df.drop(columns=['Ticket'], inplace=True)
+
+df
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+numerical_cols = ['Age', 'Fare', 'SibSp', 'Parch']
+
+for col in numerical_cols:
+    plt.figure(figsize=(6, 1.5))
+    sns.boxplot(x=df[col])
+    plt.title(f'Boxplot of {col}')
+    plt.show()
+
+from scipy import stats
+import numpy as np
+
+# Z-Score filter
+df_no_outliers = df[(np.abs(stats.zscore(df[numerical_cols])) < 3).all(axis=1)]
+
+df.info()
+
+df_no_outliers.to_csv('Titanic_Cleaned.csv', index=False)
+print("✅ Cleaned dataset saved as Titanic_Cleaned.csv")
